@@ -1,0 +1,187 @@
+<%- include('partials/header', { title: 'Register' }) %>
+
+<section>
+  <h2 style="margin-top: 0;">Create Account</h2>
+  <p style="color: #475569; margin-bottom: 18px;">
+    Complete the form below. Both client-side JavaScript and server-side validation are active.
+  </p>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert-error" role="alert"><%= error %></div>
+  <% } %>
+
+  <form id="registerForm" action="/register" method="POST" novalidate>
+    <div class="form-group">
+      <label for="fullName">Full Name</label>
+      <input
+        type="text"
+        id="fullName"
+        name="fullName"
+        class="form-control <%= errors && errors.fullName ? 'is-invalid' : '' %>"
+        placeholder="e.g., Jane Doe"
+        value="<%= formData && formData.fullName ? formData.fullName : '' %>"
+        required
+      />
+      <div id="fullNameError" class="field-error"><%= (errors && errors.fullName) || '' %></div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="form-control <%= errors && errors.email ? 'is-invalid' : '' %>"
+        placeholder="e.g., jane@example.com"
+        value="<%= formData && formData.email ? formData.email : '' %>"
+        required
+      />
+      <div id="emailError" class="field-error"><%= (errors && errors.email) || '' %></div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control <%= errors && errors.password ? 'is-invalid' : '' %>"
+          placeholder="Min 8 chars, uppercase, lowercase, number"
+          style="padding-right: 60px;"
+          required
+        />
+        <button type="button" class="toggle-btn" data-toggle="password">Show</button>
+      </div>
+      <div id="passwordHint" style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">
+        Must be at least 8 characters with uppercase, lowercase, and a number.
+      </div>
+      <div id="passwordError" class="field-error"><%= (errors && errors.password) || '' %></div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmPassword">Confirm Password</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          class="form-control <%= errors && errors.confirmPassword ? 'is-invalid' : '' %>"
+          placeholder="Re-enter password"
+          style="padding-right: 60px;"
+          required
+        />
+        <button type="button" class="toggle-btn" data-toggle="confirmPassword">Show</button>
+      </div>
+      <div id="confirmPasswordError" class="field-error"><%= (errors && errors.confirmPassword) || '' %></div>
+    </div>
+
+    <div class="form-group">
+      <label for="role">Account Role</label>
+      <select id="role" name="role" class="form-control">
+        <option value="user" <%= (formData && formData.role === 'user') ? 'selected' : '' %>>User</option>
+        <option value="admin" <%= (formData && formData.role === 'admin') ? 'selected' : '' %>>Admin</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primary">Register Account</button>
+  </form>
+
+  <p style="margin-top: 16px; font-size: 0.9rem;">
+    Already have an account? <a href="/login">Login here</a>.
+  </p>
+</section>
+
+<script>
+  (function () {
+    const form = document.getElementById('registerForm');
+    const fullNameEl = document.getElementById('fullName');
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const confirmEl = document.getElementById('confirmPassword');
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const NAME_REGEX = /^[a-zA-Z\s'-]{2,60}$/;
+
+    document.querySelectorAll('[data-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.toggle);
+        const isHidden = target.type === 'password';
+        target.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Hide' : 'Show';
+      });
+    });
+
+    function setFieldState(input, errorId, message) {
+      const errEl = document.getElementById(errorId);
+      errEl.textContent = message || '';
+      input.classList.toggle('is-invalid', Boolean(message));
+      input.classList.toggle('is-valid', !message && input.value.trim().length > 0);
+      return !message;
+    }
+
+    function validateFullName() {
+      const val = fullNameEl.value.trim();
+      if (!val) return setFieldState(fullNameEl, 'fullNameError', 'Full name is required.');
+      if (!NAME_REGEX.test(val)) {
+        return setFieldState(fullNameEl, 'fullNameError', 'Use 2-60 letters, spaces, hyphens, or apostrophes.');
+      }
+      return setFieldState(fullNameEl, 'fullNameError', '');
+    }
+
+    function validateEmail() {
+      const val = emailEl.value.trim();
+      if (!val) return setFieldState(emailEl, 'emailError', 'Email address is required.');
+      if (!EMAIL_REGEX.test(val)) {
+        return setFieldState(emailEl, 'emailError', 'Please enter a valid email address.');
+      }
+      return setFieldState(emailEl, 'emailError', '');
+    }
+
+    function validatePassword() {
+      const val = passwordEl.value;
+      if (!val) return setFieldState(passwordEl, 'passwordError', 'Password is required.');
+      const missing = [];
+      if (val.length < 8) missing.push('8+ chars');
+      if (!/[A-Z]/.test(val)) missing.push('uppercase');
+      if (!/[a-z]/.test(val)) missing.push('lowercase');
+      if (!/[0-9]/.test(val)) missing.push('number');
+      if (missing.length > 0) {
+        return setFieldState(passwordEl, 'passwordError', 'Missing: ' + missing.join(', ') + '.');
+      }
+      return setFieldState(passwordEl, 'passwordError', '');
+    }
+
+    function validateConfirmPassword() {
+      const val = confirmEl.value;
+      if (!val) return setFieldState(confirmEl, 'confirmPasswordError', 'Please confirm your password.');
+      if (val !== passwordEl.value) {
+        return setFieldState(confirmEl, 'confirmPasswordError', 'Passwords do not match.');
+      }
+      return setFieldState(confirmEl, 'confirmPasswordError', '');
+    }
+
+    fullNameEl.addEventListener('input', validateFullName);
+    emailEl.addEventListener('input', validateEmail);
+    passwordEl.addEventListener('input', () => {
+      validatePassword();
+      if (confirmEl.value) validateConfirmPassword();
+    });
+    confirmEl.addEventListener('input', validateConfirmPassword);
+
+    form.addEventListener('submit', (e) => {
+      const ok = [
+        validateFullName(),
+        validateEmail(),
+        validatePassword(),
+        validateConfirmPassword(),
+      ].every(Boolean);
+
+      if (!ok) {
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

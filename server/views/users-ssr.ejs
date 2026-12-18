@@ -1,0 +1,83 @@
+<%- include('partials/header', { title: 'Registered Users' }) %>
+
+<section>
+  <h2 style="margin-top: 0;">Registered Users (Temporary In-Memory Store)</h2>
+
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="alert-success"><%= flash %></div>
+  <% } %>
+
+  <% if (users.length === 0) { %>
+    <p>No users registered yet. <a href="/register">Register the first user</a>.</p>
+  <% } else { %>
+    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+      <input
+        type="text"
+        id="userSearch"
+        class="form-control"
+        style="max-width: 280px;"
+        placeholder="Search by name or email..."
+      />
+      <select id="roleFilter" class="form-control" style="max-width: 150px;">
+        <option value="all">All Roles</option>
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <table class="ssr-table" id="usersTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Registered At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach((u, index) => { %>
+          <tr data-name="<%= u.fullName.toLowerCase() %>" data-email="<%= u.email.toLowerCase() %>" data-role="<%= u.role %>">
+            <td><%= index + 1 %></td>
+            <td><%= u.fullName %></td>
+            <td><%= u.email %></td>
+            <td><%= u.role %></td>
+            <td><%= new Date(u.createdAt).toLocaleString() %></td>
+            <td>
+              <form action="/users-ssr/<%= u.id %>/delete" method="POST" style="margin: 0;">
+                <button type="submit" class="btn-danger">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<script>
+  (function () {
+    const searchEl = document.getElementById('userSearch');
+    const roleEl = document.getElementById('roleFilter');
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+
+    if (!searchEl || !roleEl) return;
+
+    function filterRows() {
+      const q = searchEl.value.trim().toLowerCase();
+      const role = roleEl.value;
+
+      rows.forEach((row) => {
+        const matchesQuery = !q || row.dataset.name.includes(q) || row.dataset.email.includes(q);
+        const matchesRole = role === 'all' || row.dataset.role === role;
+        row.style.display = matchesQuery && matchesRole ? '' : 'none';
+      });
+    }
+
+    searchEl.addEventListener('input', filterRows);
+    roleEl.addEventListener('change', filterRows);
+  })();
+</script>
+
+<%- include('partials/footer') %>

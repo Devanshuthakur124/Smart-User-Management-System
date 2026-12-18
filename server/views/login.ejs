@@ -1,0 +1,94 @@
+<%- include('partials/header', { title: 'Login' }) %>
+
+<section>
+  <h2 style="margin-top: 0;">Sign In</h2>
+  <p style="color: #475569; margin-bottom: 18px;">Enter your registered credentials to log in.</p>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert-error" role="alert"><%= error %></div>
+  <% } %>
+
+  <form id="loginForm" action="/login" method="POST" novalidate>
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="form-control <%= errors && errors.email ? 'is-invalid' : '' %>"
+        placeholder="e.g., jane@example.com"
+        value="<%= formData && formData.email ? formData.email : '' %>"
+        required
+      />
+      <div id="emailError" class="field-error"><%= (errors && errors.email) || '' %></div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control <%= errors && errors.password ? 'is-invalid' : '' %>"
+          placeholder="Enter password"
+          style="padding-right: 60px;"
+          required
+        />
+        <button type="button" class="toggle-btn" id="toggleLoginPassword">Show</button>
+      </div>
+      <div id="passwordError" class="field-error"><%= (errors && errors.password) || '' %></div>
+    </div>
+
+    <button type="submit" class="btn-primary">Login</button>
+  </form>
+
+  <p style="margin-top: 16px; font-size: 0.9rem;">
+    Don't have an account? <a href="/register">Register here</a>.
+  </p>
+</section>
+
+<script>
+  (function () {
+    const form = document.getElementById('loginForm');
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggleLoginPassword');
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = passwordEl.type === 'password';
+      passwordEl.type = isHidden ? 'text' : 'password';
+      toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    function setFieldState(input, errorId, message) {
+      document.getElementById(errorId).textContent = message || '';
+      input.classList.toggle('is-invalid', Boolean(message));
+      return !message;
+    }
+
+    function validateEmail() {
+      const val = emailEl.value.trim();
+      if (!val) return setFieldState(emailEl, 'emailError', 'Email address is required.');
+      if (!EMAIL_REGEX.test(val)) return setFieldState(emailEl, 'emailError', 'Please enter a valid email address.');
+      return setFieldState(emailEl, 'emailError', '');
+    }
+
+    function validatePassword() {
+      if (!passwordEl.value) return setFieldState(passwordEl, 'passwordError', 'Password is required.');
+      return setFieldState(passwordEl, 'passwordError', '');
+    }
+
+    emailEl.addEventListener('input', validateEmail);
+    passwordEl.addEventListener('input', validatePassword);
+
+    form.addEventListener('submit', (e) => {
+      if (![validateEmail(), validatePassword()].every(Boolean)) {
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

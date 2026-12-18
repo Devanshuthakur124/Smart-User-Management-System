@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: heading }) %>
+
+<section>
+  <h2><%= heading %></h2>
+  <p><%= message %></p>
+
+  <% if (typeof user !== 'undefined' && user) { %>
+    <fieldset>
+      <legend>Account Summary</legend>
+      <ul>
+        <li><strong>ID:</strong> <%= user.id %></li>
+        <li><strong>Full Name:</strong> <%= user.fullName %></li>
+        <li><strong>Email:</strong> <%= user.email %></li>
+        <li><strong>Role:</strong> <%= user.role %></li>
+        <li><strong>Created At:</strong> <%= user.createdAt %></li>
+      </ul>
+    </fieldset>
+  <% } %>
+
+  <p>
+    <a href="/">Return Home</a> |
+    <a href="/users-ssr">View All Registered Users</a>
+  </p>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,18 @@
+<%- include('partials/header', { title: 'Home' }) %>
+
+<section>
+  <h2>Welcome to SUMS (SSR Foundation)</h2>
+  <p>
+    This is the <strong>Level 1 &ndash; Task 1</strong> server-side rendered interface built with
+    <strong>Node.js</strong>, <strong>Express.js</strong>, and <strong>EJS</strong>.
+  </p>
+
+  <h3>Quick Actions</h3>
+  <ul>
+    <li><a href="/register">Create a New Account (Registration Form)</a></li>
+    <li><a href="/login">Sign In to Your Account (Login Form)</a></li>
+    <li><a href="/users-ssr">View Registered Users (<%= userCount %> total)</a></li>
+  </ul>
+</section>
+
+<%- include('partials/footer') %>
