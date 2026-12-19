@@ -180,20 +180,41 @@ function createOAuthState(req) {
 
 const PROD_URL = 'https://smart-user-management-system-mjbu.onrender.com';
 
-function getClientUrl() {
-  if (process.env.CLIENT_URL) return process.env.CLIENT_URL;
+function getOriginFromReq(req) {
+  const host = req?.get?.('host');
+  if (!host) return null;
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function isLocalUrl(url = '') {
+  return url.includes('localhost') || url.includes('127.0.0.1');
+}
+
+function getClientUrl(req) {
+  const reqOrigin = getOriginFromReq(req);
+  const envUrl = process.env.CLIENT_URL;
+  if (reqOrigin && !isLocalUrl(reqOrigin)) {
+    if (!envUrl || isLocalUrl(envUrl)) return reqOrigin;
+  }
+  if (envUrl) return envUrl;
   return process.env.NODE_ENV === 'production' ? PROD_URL : 'http://localhost:5173';
 }
 
-function getCallbackUrl(provider) {
+function getCallbackUrl(req, provider) {
+  const reqOrigin = getOriginFromReq(req);
   const envKey = `${provider.toUpperCase()}_CALLBACK_URL`;
-  if (process.env[envKey]) return process.env[envKey];
+  const envUrl = process.env[envKey];
+  if (reqOrigin && !isLocalUrl(reqOrigin)) {
+    if (!envUrl || isLocalUrl(envUrl)) return `${reqOrigin}/api/auth/${provider}/callback`;
+  }
+  if (envUrl) return envUrl;
   const base = process.env.NODE_ENV === 'production' ? PROD_URL : 'http://localhost:5000';
   return `${base}/api/auth/${provider}/callback`;
 }
 
-async function resolveOAuthCallback(provider, profile, stateToken, res) {
-  const clientUrl = getClientUrl();
+async function resolveOAuthCallback(provider, profile, stateToken, req, res) {
+  const clientUrl = getClientUrl(req);
   const normalizedEmail = (profile.email || '').trim().toLowerCase();
 
   if (stateToken) {
@@ -281,8 +302,8 @@ async function resolveOAuthCallback(provider, profile, stateToken, res) {
 exports.githubOAuthRedirect = (req, res) => {
   const clientId = process.env.GITHUB_CLIENT_ID;
   const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-  const callbackUrl = getCallbackUrl('github');
-  const clientUrl = getClientUrl();
+  const callbackUrl = getCallbackUrl(req, 'github');
+  const clientUrl = getClientUrl(req);
 
   if (!clientId || !clientSecret) {
     return res.redirect(`${clientUrl}/login?error=github_not_configured`);
@@ -306,7 +327,7 @@ exports.githubOAuthCallback = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Missing OAuth authorization code.' });
     }
     const profile = await exchangeGitHubOAuthCode(code);
-    return resolveOAuthCallback('github', profile, state, res);
+    return resolveOAuthCallback('github', profile, state, req, res);
   } catch (err) {
     return next(err);
   }
@@ -315,8 +336,8 @@ exports.githubOAuthCallback = async (req, res, next) => {
 exports.googleOAuthRedirect = (req, res) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const callbackUrl = getCallbackUrl('google');
-  const clientUrl = getClientUrl();
+  const callbackUrl = getCallbackUrl(req, 'google');
+  const clientUrl = getClientUrl(req);
 
   if (!clientId || !clientSecret) {
     return res.redirect(`${clientUrl}/login?error=google_not_configured`);
@@ -342,9 +363,9 @@ exports.googleOAuthCallback = async (req, res, next) => {
     if (!code) {
       return res.status(400).json({ success: false, message: 'Missing OAuth authorization code.' });
     }
-    const callbackUrl = getCallbackUrl('google');
+    const callbackUrl = getCallbackUrl(req, 'google');
     const profile = await exchangeGoogleOAuthCode(code, callbackUrl);
-    return resolveOAuthCallback('google', profile, state, res);
+    return resolveOAuthCallback('google', profile, state, req, res);
   } catch (err) {
     return next(err);
   }
