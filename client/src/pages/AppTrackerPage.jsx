@@ -323,7 +323,7 @@ export default function AppTrackerPage() {
                 fontSize: '0.78rem',
               }}
             >
-{`curl -X POST http://localhost:5000/api/tracker/ingest \\
+{`curl -X POST ${window.location.origin}/api/tracker/ingest \\
   -H "Content-Type: application/json" \\
   -H "x-app-key: ${selectedAppForGuide.apiKey}" \\
   -d '{"eventType":"deploy","title":"Deployed v1.2 to production","status":"success"}'`}
