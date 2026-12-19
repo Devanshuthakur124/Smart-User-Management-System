@@ -5,7 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from '../components/BrandLogo';
 import { MoonIcon, SunIcon } from '../components/Icons';
-import api from '../services/api';
+import api, { API_ORIGIN } from '../services/api';
 
 const GitHubMark = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -176,7 +176,7 @@ export default function LoginPage({ onLogin }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <a
-              href="/api/auth/github"
+              href={`${API_ORIGIN}/api/auth/github`}
               onClick={(e) => handleProviderClick(e, providers.githubEnabled, 'GitHub')}
               className="btn btn-secondary"
               style={{ width: '100%' }}
@@ -185,7 +185,7 @@ export default function LoginPage({ onLogin }) {
               <span>{providers.githubEnabled ? 'Continue with GitHub' : 'GitHub (Setup Required)'}</span>
             </a>
             <a
-              href="/api/auth/google"
+              href={`${API_ORIGIN}/api/auth/google`}
               onClick={(e) => handleProviderClick(e, providers.googleEnabled, 'Google')}
               className="btn btn-secondary"
               style={{ width: '100%' }}

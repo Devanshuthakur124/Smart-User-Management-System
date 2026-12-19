@@ -4,6 +4,7 @@ import PasswordStrengthMeter from '../components/PasswordStrengthMeter';
 import { validatePasswordChangeForm, validateProfileForm } from '../utils/validators';
 import { useToast } from '../context/ToastContext';
 import { userService } from '../services/userService';
+import { API_ORIGIN } from '../services/api';
 
 const PROVIDERS = [
   { id: 'github', label: 'GitHub', key: 'githubEnabled' },
@@ -54,7 +55,7 @@ export default function ProfilePage({ user, onUpdateProfile, onChangePassword, o
       return;
     }
     const token = localStorage.getItem('sums_token') || '';
-    window.location.href = `/api/auth/${providerId}?linkToken=${encodeURIComponent(token)}`;
+    window.location.href = `${API_ORIGIN}/api/auth/${providerId}?linkToken=${encodeURIComponent(token)}`;
   };
 
   const handleUnlink = async (providerId) => {
