@@ -85,7 +85,7 @@ router.get('/users-ssr', (req, res) => {
 // POST /users-ssr/:id/delete - Remove a user from temporary store
 router.post('/users-ssr/:id/delete', (req, res) => {
   tempUserStore.deleteUserById(req.params.id);
-  res.redirect('/users-ssr?removed=1');
+  res.redirect('/ssr/users-ssr?removed=1');
 });
 
 module.exports = router;

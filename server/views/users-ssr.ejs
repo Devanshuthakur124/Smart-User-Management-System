@@ -8,7 +8,7 @@
   <% } %>
 
   <% if (users.length === 0) { %>
-    <p>No users registered yet. <a href="/register">Register the first user</a>.</p>
+    <p>No users registered yet. <a href="/ssr/register">Register the first user</a>.</p>
   <% } else { %>
     <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
       <input
@@ -45,7 +45,7 @@
             <td><%= u.role %></td>
             <td><%= new Date(u.createdAt).toLocaleString() %></td>
             <td>
-              <form action="/users-ssr/<%= u.id %>/delete" method="POST" style="margin: 0;">
+              <form action="/ssr/users-ssr/<%= u.id %>/delete" method="POST" style="margin: 0;">
                 <button type="submit" class="btn-danger">Remove</button>
               </form>
             </td>

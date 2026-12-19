@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -40,8 +41,8 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '5mb' }));
 
-// Mount Level 1 SSR routes
-app.use('/', ssrRoutes);
+// Mount Level 1 SSR routes under /ssr
+app.use('/ssr', ssrRoutes);
 
 // Mount Level 3 & 4 REST API routes with rate limiting
 app.use('/api', apiLimiter);
@@ -56,6 +57,19 @@ app.use('/api/tracker', trackerRoutes);
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', stage: 'Level 4 - Task 8', requestId: req.requestId });
 });
+
+// Serve React SaaS SPA in production when client/dist exists
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+const clientIndexHtml = path.join(clientDistPath, 'index.html');
+if (fs.existsSync(clientIndexHtml)) {
+  app.use(express.static(clientDistPath));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/ssr')) {
+      return next();
+    }
+    return res.sendFile(clientIndexHtml);
+  });
+}
 
 // Centralized error handler
 app.use(errorHandler);
